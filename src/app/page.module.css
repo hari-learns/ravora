@@ -156,9 +156,9 @@
     list-style: none;
 }
 
-/* One product: a card at a card's width, not stretched across the page. */
+/* Our products: cards at a card's width, not stretched across the page. */
 .product {
-    grid-template-columns: minmax(0, 520px);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 520px));
 }
 
 .more {
