@@ -1,40 +1,45 @@
 /*
-  Ravora design tokens.
+  Ravora Apps provides its services under the name hexp, and this site is one
+  page that says so.
 
-  Ravora blue on a warm off-white — deliberately distinct from the products it
-  builds, so the studio and its portfolio never read as the same template.
-  One easing curve and two durations run the whole site.
+  The tokens are Hexp's own (white ground, near-black ink, its blue, square
+  corners) so the page already feels like where it sends you. Ravora's blue is
+  kept only for the logo tile in the corner.
 */
 :root {
-  --ink: #0b0e14;
-  --ink-soft: #495365;
-  --ink-faint: #8a94a3;
+  --ink: #141414;
+  --ink-soft: #55575e;
+  --ink-faint: #6b6e76;
 
-  --canvas: #faf9f6;
-  --surface: #ffffff;
-  --surface-tint: #f2f5fb;
+  --ground: #ffffff;
+  --ground-tint: #eef2fd;
 
-  --line: rgba(11, 14, 20, 0.1);
-  --line-soft: rgba(11, 14, 20, 0.06);
+  --line: #dedddb;
 
-  --blue: #004aad;
-  --blue-bright: #1565d8;
-  --blue-soft: rgba(0, 74, 173, 0.08);
+  --blue: #1a50e6;
+  --blue-2: #3464e8;
+  --on-blue: #ffffff;
 
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ravora-blue: #004aad;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --hover: 220ms;
-  --reveal: 640ms;
 
-  --radius-lg: 20px;
-  --radius: 14px;
-  --radius-sm: 999px;
-
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-inter-tight), var(--font-inter), system-ui, sans-serif;
+  --font-text: var(--font-inter), system-ui, sans-serif;
 
   /* Gutters grow with the viewport rather than stepping at breakpoints. */
   --gutter: clamp(20px, 5vw, 40px);
-  --section: clamp(72px, 12vw, 148px);
+}
+
+/*
+  How far the lattice behind the mark has opened. Registered so it can be
+  transitioned; see src/components/Morph.module.css.
+*/
+@property --reach {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
 }
 
 * {
@@ -44,21 +49,14 @@
 }
 
 html {
-  scroll-padding-top: 108px;
   -webkit-text-size-adjust: 100%;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
 }
 
 body {
   min-height: 100svh;
-  background: var(--canvas);
+  background: var(--ground);
   color: var(--ink);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-text);
   font-size: 16px;
   line-height: 1.6;
   overflow-x: clip;
@@ -79,69 +77,23 @@ svg {
 
 ::selection {
   background: var(--blue);
-  color: #ffffff;
+  color: var(--on-blue);
 }
 
 :focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 3px;
-  border-radius: 4px;
 }
 
-/* Utilities ------------------------------------------------------------- */
-
-.container {
-  width: 100%;
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 0 var(--gutter);
-}
-
-.eyebrow {
-  font-family: var(--font-mono), monospace;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--blue);
-}
-
-/*
-  Scroll reveal. The hidden state is applied by script and only by script — see
-  src/components/Reveal.tsx — so nothing can be stranded invisible if JS never
-  runs, and there is no <noscript> fallback to keep in sync.
-*/
-[data-reveal="armed"] {
-  opacity: 0;
-  transform: translateY(18px);
-}
-
-[data-reveal="in"] {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity var(--reveal) var(--ease) calc(var(--reveal-i, 0) * 80ms),
-    transform var(--reveal) var(--ease) calc(var(--reveal-i, 0) * 80ms);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
-}
-
-/* Keyboard users reach the content without tabbing the whole header. */
+/* Keyboard users reach the content without tabbing the header first. */
 .skipLink {
   position: absolute;
   left: 12px;
   top: -100px;
   z-index: 200;
   padding: 10px 16px;
-  border-radius: var(--radius-sm);
   background: var(--ink);
-  color: var(--canvas);
+  color: var(--ground);
   font-size: 0.9rem;
   transition: top 160ms var(--ease);
 }

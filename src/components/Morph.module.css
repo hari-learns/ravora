@@ -1,0 +1,126 @@
+.wrap {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--stage);
+    height: var(--stage);
+}
+
+/*
+    The button is the stage. It has an explicit size and its only child is an
+    SVG with its own geometry, so nothing in here depends on a button
+    stretching its children (which iOS Safari does not do reliably).
+*/
+.stage {
+    position: relative;
+    display: block;
+    width: var(--stage);
+    height: var(--stage);
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--blue);
+    cursor: pointer;
+    /* Side to side plays with the tiles; up and down still scrolls the page. */
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+    animation: arrive 900ms var(--ease) both;
+}
+
+.stage:disabled {
+    cursor: default;
+}
+
+.svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    /* Tiles fly wider than the box they start and finish in. */
+    overflow: visible;
+    max-width: none;
+}
+
+.still {
+    display: none;
+}
+
+@keyframes arrive {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.94);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* The lattice ------------------------------------------------------------- */
+
+/*
+    A field of points on the same pitch as the mark, centred on it, so every
+    square of the mark sits exactly on a point. Hidden until the tiles land,
+    then it opens outward from the mark: the squares read as cells that have
+    been switched on in something larger.
+
+    --pitch follows the stage: the mark's pitch is 12 of its 81 units, drawn
+    at 2.6 in a 300 unit stage.
+*/
+.field {
+    --pitch: calc(var(--stage) * 0.104);
+    --reach: 0%;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: -1;
+    width: calc(var(--pitch) * 47);
+    height: calc(var(--pitch) * 47);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    opacity: 0.3;
+    /* The point colour is --blue; a data URI cannot read a custom property. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='5.3' y='5.3' width='1.4' height='1.4' fill='%231a50e6'/%3E%3C/svg%3E");
+    background-size: var(--pitch) var(--pitch);
+    background-position: center;
+    -webkit-mask-image: radial-gradient(circle closest-side, #000 0%, transparent var(--reach));
+    mask-image: radial-gradient(circle closest-side, #000 0%, transparent var(--reach));
+    transition: --reach 2600ms var(--ease);
+}
+
+:global([data-phase='hexp']) .field {
+    --reach: 100%;
+}
+
+/* If the script never takes over, open the field with the rest of the copy. */
+:global([data-rebrand]:not([data-phase])) .field {
+    animation: fieldOpen 1200ms var(--ease) 4.2s forwards;
+}
+
+@keyframes fieldOpen {
+    to {
+        --reach: 100%;
+    }
+}
+
+/* Reduced motion ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .stage {
+        animation: none;
+    }
+
+    .stage [data-tiles] {
+        display: none;
+    }
+
+    .still {
+        display: block;
+    }
+
+    .field {
+        --reach: 100%;
+        transition: none;
+        animation: none !important;
+    }
+}

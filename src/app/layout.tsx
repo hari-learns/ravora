@@ -1,20 +1,23 @@
-import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+import type { Metadata, Viewport } from 'next';
+import { Inter, Inter_Tight } from 'next/font/google';
 import './globals.css';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+// Hexp's own pairing, so the type already reads as the place this page leads to.
+const inter = Inter({
+  variable: '--font-inter',
   subsets: ['latin'],
+  display: 'swap',
 });
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+const interTight = Inter_Tight({
+  variable: '--font-inter-tight',
   subsets: ['latin'],
+  weight: ['500', '600'],
+  display: 'swap',
 });
 
 const SITE = 'https://ravoraapps.tech';
+const HEXP = 'https://hexp.studio';
 
 /*
   A committed file rather than an `opengraph-image.tsx` metadata route. That
@@ -27,32 +30,27 @@ const OG_IMAGE = {
   url: '/og.png',
   width: 1200,
   height: 630,
-  alt: 'Ravora Apps — modern solutions, accelerated with AI',
+  alt: 'We build great things. We provide services under the name hexp.',
 };
 
+const title = 'Ravora Apps | We provide services under the name hexp';
 const description =
-  'Ravora Apps is a creative studio in Chennai building and operating modern products — accelerated with AI, built with a motive.';
+  'We build great things. Ravora Apps provides its services under the name hexp. Find us at hexp.studio.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: {
-    default: 'Ravora Apps | Modern solutions, accelerated with AI',
+    default: title,
     template: '%s',
   },
   description,
   applicationName: 'Ravora Apps',
-  keywords: [
-    'Ravora Apps',
-    'creative studio Chennai',
-    'product studio India',
-    'AI product development',
-    'software studio Chennai',
-  ],
+  keywords: ['Ravora Apps', 'hexp', 'hexp.studio', 'studio Chennai'],
   alternates: {
     canonical: '/',
   },
   openGraph: {
-    title: 'Ravora Apps',
+    title,
     description,
     url: SITE,
     siteName: 'Ravora Apps',
@@ -62,7 +60,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Ravora Apps',
+    title,
     description,
     images: [OG_IMAGE.url],
   },
@@ -79,18 +77,25 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: '#ffffff',
+};
+
 /*
   Only facts we can actually stand behind go in the business profile —
-  no invented phone numbers, founding dates, or social profiles. Anything
-  further gets added when it genuinely exists.
+  no invented phone numbers, founding dates, or social profiles. The company
+  is unchanged; hexp is the name it provides its services under, so hexp is
+  recorded as an alternate name and its site as the same organisation.
 */
 const organizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   '@id': `${SITE}/#organization`,
   name: 'Ravora Apps',
+  alternateName: 'hexp',
   legalName: 'Ravora Apps OPC Private Limited',
   url: SITE,
+  sameAs: [HEXP],
   logo: `${SITE}/ravora-logo.png`,
   description,
   email: 'hello@ravoraapps.tech',
@@ -127,16 +132,11 @@ export default function RootLayout({
 }>) {
   return (
     /*
-      The font variables must live on <html>, not <body>. globals.css maps
-      --font-sans to --font-geist-sans at :root; declaring them a level lower
-      left that reference unresolvable, so font-family fell back to the
-      browser default serif across the whole site.
+      The font variables must live on <html>, not <body>. globals.css reads
+      them at :root; declared a level lower they are unresolvable there and
+      font-family falls back to the browser default.
     */
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={`${inter.variable} ${interTight.variable}`} suppressHydrationWarning>
       <body suppressHydrationWarning>
         <script
           type="application/ld+json"
@@ -147,9 +147,7 @@ export default function RootLayout({
         <a href="#content" className="skipLink">
           Skip to content
         </a>
-        <Header />
-        <main id="content">{children}</main>
-        <Footer />
+        {children}
       </body>
     </html>
   );
